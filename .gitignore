@@ -1,15 +1,12 @@
 __pycache__/
 *.pyc
 .env
-models/base/
-models/adapters/
 data/intermediate/
 training_logs/
 .venv/
 work/
 
-# Data, results and models are not part of the git repository
+# Data, results and outputs are not part of the git repository (see README, "Data and results")
 /data/
 /results/
 /outputs/
-/models/

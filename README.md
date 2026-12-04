@@ -2,7 +2,9 @@
 
 This package contains the data, code, raw results and analysis scripts needed to reproduce
 the study of how much training data LoRA fine-tuning of code LLMs needs on code-to-code
-tasks, and whether *how* the subset is selected matters.
+tasks, and whether *how* the subset is selected matters. The git repository holds the code
+and the tokenizer patch (`models/tokenizer_patch/`); the data, raw results and outputs are
+distributed as a separate archive (see [Data and results](#data-and-results)).
 
 - **Tasks** — bug fixing (CodeXGLUE code refinement, *small*), Java→C# code translation
   (CodeXGLUE code-to-code-trans) and rename refactoring (RefBERT dataset)
@@ -21,10 +23,25 @@ There are two ways to use the package:
 | [Reproduce every table and figure from the shipped results](#1-reproduce-the-tables-and-figures) | [uv](https://docs.astral.sh/uv/), CPU | ~10 min |
 | [Re-run the experiments](#2-re-run-the-experiments) (selection → fine-tuning → generation → metrics) | uv, GPU, base models | several hundred GPU-hours |
 
+Both require the data archive described in [Data and results](#data-and-results).
+
+### Data and results
+
+`data/`, `results/` and `outputs/` are not tracked in the git repository
+(`data/pca/*/pca_result.npz` alone is 110–554 MB per file, and `data/` is about 1.8 GB in
+total). They are distributed as a separate archive:
+
+- **Archive:** `<ARCHIVE_URL>` <!-- TODO: replace with the archive URL / DOI -->
+
+Extract it into the package root (the directory that contains this README), so that
+`data/`, `results/` and `outputs/` sit next to `scripts/`.
+Throughout this README, *shipped* refers to the files of this archive.
+
 ### Quick start
 
 The Python environment is managed with [uv](https://docs.astral.sh/uv/)
-(`curl -LsSf https://astral.sh/uv/install.sh | sh`). From the package root:
+(`curl -LsSf https://astral.sh/uv/install.sh | sh`). From the package root, after extracting
+the [data archive](#data-and-results):
 
 ```bash
 # reproduce the tables and figures (CPU)
@@ -32,6 +49,7 @@ scripts/setup.sh                       # .venv/ with Python 3.12 and the analysi
 scripts/reproduce.sh analysis          # outputs/ from the shipped results/
 
 # re-run the experiments (GPU)
+printf 'models/base/\nmodels/adapters/\n' >> .gitignore   # keep base models and adapters out of git (see 2.1)
 scripts/setup.sh --experiments         # + torch/transformers/peft, tool checks, base models (~45 GB)
 scripts/reproduce.sh smoke             # one short fine-tuning + generation + metrics run -> work/smoke/
 scripts/reproduce.sh experiments       # the complete grid -> results/ (asks before overwriting)
@@ -42,9 +60,13 @@ scripts/reproduce.sh analysis
 
 ## Contents
 
+Entries marked `[archive]` come from the [data archive](#data-and-results); everything else is
+in the git repository.
+
 ```
 .
 ├── README.md
+├── .env.example                template for .env (OPENAI_API_KEY), copied by scripts/setup.sh
 ├── pyproject.toml              dependencies (uv project; `experiments` group = GPU packages)
 ├── uv.lock                     locked environment (same versions as requirements.txt)
 ├── .python-version             Python 3.12
@@ -57,13 +79,13 @@ scripts/reproduce.sh analysis
 ├── analysis/                   statistical tests, KFB, figures (write to outputs/)
 ├── scripts/                    drivers: setup.sh, reproduce.sh, and the stage scripts they call
 ├── tools/                      packaging tools (how the shipped files were derived)
-├── data/
+├── data/                       [archive]
 │   ├── original/               the three datasets (train / test splits)
 │   ├── pca/{task}/             2-D PCA projection of the training inputs (input of every strategy)
 │   └── selected/{task}/        the exact subsets used for fine-tuning
 ├── models/tokenizer_patch/     fixed DeepSeek-Coder tokenizer (see below)
-├── results/                    raw results of every run (generated code + all metric scores)
-└── outputs/                    tables, statistics and figures, as produced by scripts/run_analysis.sh
+├── results/                    [archive] raw results of every run (generated code + all metric scores)
+└── outputs/                    [archive] tables, statistics and figures, as produced by scripts/run_analysis.sh
 ```
 
 ### Datasets (`data/original/`)
@@ -182,6 +204,8 @@ Paths can be redirected with `D2C_BASE_MODEL_DIR`, `D2C_ADAPTER_DIR`, `D2C_RESUL
 
 ## 1. Reproduce the tables and figures
 
+Requires `results/` from the [data archive](#data-and-results).
+
 ```bash
 scripts/setup.sh
 scripts/reproduce.sh analysis                  # = scripts/run_analysis.sh
@@ -215,7 +239,17 @@ Every PDF has a PNG preview next to it.
 
 ## 2. Re-run the experiments
 
+Requires `data/` from the [data archive](#data-and-results).
+
 ### 2.1 Environment and base models
+
+`models/` is tracked in git (for `models/tokenizer_patch/`), but the experiments write the base
+models (~45 GB, `models/base/`) and the LoRA adapters (`models/adapters/`) into it. **Before
+starting the experiments, exclude them from git:**
+
+```bash
+printf 'models/base/\nmodels/adapters/\n' >> .gitignore
+```
 
 ```bash
 uv run hf auth login                  # once, for the gated CodeLlama (after `scripts/setup.sh --experiments --skip-models`)
