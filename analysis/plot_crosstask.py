@@ -11,7 +11,7 @@ Input : results/{eval}_ft-{ft}/{metric dir}/{model}_lora_random_{rate}_seed{seed
 Output: outputs/crosstask_scores.pdf (+ .png preview)
 usage : python -m analysis.plot_crosstask
 
-Palette: same fixed order as plot_tost_vs_full.py (checked for colour-vision deficiency:
+Palette: fixed model order (checked for colour-vision deficiency:
 worst CVD dE 9.2, normal-vision dE 24.0; the lowest-contrast colour is additionally encoded
 by line style and marker shape).
 """

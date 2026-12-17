@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 # Reproduce every table, statistic and figure in outputs/ from the shipped results/.
-# CPU only; about 10 minutes (the Jonckheere-Terpstra permutations and the K-means check
-# take most of the time). Skip the K-means check with --skip-kmeans.
+# CPU only; the K-means check takes the longest. Skip it with --skip-kmeans.
 #
 # usage: scripts/run_analysis.sh [--skip-kmeans]
 set -euo pipefail
@@ -15,12 +14,12 @@ run analysis.corpus_scores_and_friedman
 run analysis.friedman_by_model
 run analysis.plot_selection_methods
 
-# Reduced data vs. full data (TOST equivalence on per-sample scores)
-run analysis.tost_vs_full
-run analysis.plot_tost_vs_full
+# RQ1: reduced data vs. full data on the FT task (non-inferiority on per-sample scores)
+run analysis.noninferiority_vs_full
 
-# Cross-task evaluation (forgetting)
-run analysis.crosstask_forgetting_tests
+# RQ2: other tasks vs. the 0 % FT model (non-inferiority; margin 1 %, and 5 % as a check)
+run analysis.noninferiority_crosstask
+run analysis.noninferiority_crosstask --margin 0.05
 run analysis.plot_crosstask
 
 # Knowledge-Forgetting Balance (KFB)

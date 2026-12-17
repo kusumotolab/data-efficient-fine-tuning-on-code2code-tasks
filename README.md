@@ -13,8 +13,9 @@ distributed as a separate archive (see [Data and results](#data-and-results)).
   10–60 % (plus the full training set as the reference)
 - **Metrics** — CodeBLEU, CrystalBLEU, CodeBERTScore, syntactic validity, Exact Match,
   Maintainability Index (MI), Code Smell Score (CSS)
-- **Analyses** — Friedman tests across methods and rates, TOST equivalence against
-  full-data fine-tuning, cross-task forgetting, and the Knowledge-Forgetting Balance (KFB)
+- **Analyses** — Friedman tests across methods and rates, non-inferiority to full-data
+  fine-tuning on the FT task (RQ1), non-inferiority to the 0 % FT model on the other tasks
+  (RQ2), and the Knowledge-Forgetting Balance (KFB)
 
 There are two ways to use the package:
 
@@ -221,9 +222,10 @@ This regenerates every file in `outputs/` from `results/`.
 | `baseline_100.csv`, `relative_random.csv`, `reach95.csv`, `prose_stats.txt` | `corpus_scores_and_friedman` | full-data scores, random r % relative to full data, smallest rate reaching 95 %, method differences |
 | `friedman_by_model.csv` | `friedman_by_model` | Friedman tests per task × model |
 | `rq1_selection_methods.pdf` | `plot_selection_methods` | CodeBLEU per method and rate |
-| `tost_5seed.csv` | `tost_vs_full` | TOST equivalence (margin 5 % of the full-data mean) and Wilcoxon tests, random r % vs. full data, per-sample scores |
-| `rq2_tost_equivalence.pdf` | `plot_tost_vs_full` | difference from full data and equivalence |
-| `rq2_noninferiority.csv`, `rq2_jt.csv` | `crosstask_forgetting_tests` | bug-fixing FT evaluated on translation: non-inferiority / loss tests (δ = 0.05) and Jonckheere–Terpstra trend tests |
+| `noninferiority_5seed.csv` | `noninferiority_vs_full` | RQ1: non-inferiority of random r % FT to full-data FT on the FT task, per-sample scores (margin δ = 5 % of the full-data mean, Holm over the six rates). Columns `noninferior` / `p_ni_holm` give the lowest non-inferior rate; the TOST and Wilcoxon columns are for reference only |
+| `noninferiority_rq2_5seed.csv`, `noninferiority_rq2_max_rate.csv` | `noninferiority_crosstask` | RQ2: non-inferiority of random r % FT to the 0 % FT model on each of the two other tasks, all six FT → evaluation directions, five metrics (δ = 1 % of the 0 % FT mean, Holm over the six rates); highest non-inferior rate per combination |
+| `inferiority_rq2_5seed.csv`, `inferiority_rq2_summary.csv` | `noninferiority_crosstask` | RQ2: the opposite one-sided test (more than δ lower), to describe the combinations without non-inferiority at any rate |
+| `margin5/*.csv` | `noninferiority_crosstask --margin 0.05` | RQ2 sensitivity check with δ = 5 % |
 | `crosstask_scores.pdf` | `plot_crosstask` | scores on the other tasks after fine-tuning on one task |
 | `kfb_seed*.csv`, `kfb_score*.csv`, `kfb_best*.csv` | `kfb_analysis` (definitions in `kfb_score`) | acquisition G, retention R, KFB and time-discounted BFE per run, per metric |
 | `kfb_nstar*.csv`, `kfb_nstar_curve*.csv` | `kfb_nstar` | data size n* maximising KFB_α for α = 0.05–0.95 |
@@ -336,6 +338,9 @@ Settings used for every run
 ## Verification of this package
 
 Before release the package was checked as follows:
+- The non-inferiority tests of RQ1 and RQ2 (`noninferiority_vs_full`,
+  `noninferiority_crosstask`, with δ = 1 % and 5 %) reproduced the CSVs behind the paper's
+  tables byte for byte.
 - `scripts/run_analysis.sh` on the shipped `results/` reproduced every CSV and PNG of the
   original analysis byte for byte, and every PDF except its creation date (now fixed by
   `SOURCE_DATE_EPOCH`); text reports contain the same numbers, and `kmeans_k_check.csv`
