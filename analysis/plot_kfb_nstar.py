@@ -9,7 +9,7 @@ Input : outputs/kfb_nstar{sfx}.csv, kfb_nstar_curve{sfx}.csv
 Output: outputs/kfb_nstar{sfx}.pdf (+ .png preview)
         sfx = "" for CodeBLEU, "_{metric}" otherwise
 usage: python -m analysis.plot_kfb_nstar [--metric codebleu ...|all]
-Palette / line styles / markers: same as plot_kfb.py and plot_crosstask.py.
+Palette / line styles / markers: same as plot_kfb.py.
 """
 import argparse
 import csv

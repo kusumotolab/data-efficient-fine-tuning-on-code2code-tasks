@@ -1,7 +1,7 @@
 #!/usr/bin/env python3
 """Figure: CodeBLEU per selection method and sampling rate (3 tasks x 3 models, small multiples).
 
-Input : outputs/corpus_scores.csv (analysis.corpus_scores_and_friedman)
+Input : outputs/sample_mean_scores.csv (analysis.scores_and_friedman)
 Output: outputs/rq1_selection_methods.pdf (+ .png preview)
 
 The palette was checked for colour-vision deficiency (worst all-pairs CVD dE 9.2, normal-vision
@@ -39,7 +39,7 @@ REF = "#8a8984"
 
 # ---------------------------------------------------------------- data
 S = defaultdict(dict)
-with (OUT / "corpus_scores.csv").open(encoding="utf-8") as f:
+with (OUT / "sample_mean_scores.csv").open(encoding="utf-8") as f:
     for r in csv.DictReader(f):
         if r["metric"] != "codebleu":
             continue

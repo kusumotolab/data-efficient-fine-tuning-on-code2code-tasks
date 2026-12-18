@@ -1,12 +1,12 @@
 #!/usr/bin/env python3
-"""Friedman tests per task x model (complement of corpus_scores_and_friedman.py, which pools
+"""Friedman tests per task x model (complement of scores_and_friedman.py, which pools
 the models of a task into the blocks).
 
   H_M: treatments = 4 selection methods (k = 4), blocks = the 6 sampling rates (n = 6)
   H_R: treatments = 6 sampling rates (k = 6), blocks = the 4 selection methods (n = 4)
 Holm family: the 9 cells (3 tasks x 3 models) of one (metric, hypothesis).
 
-Input : outputs/corpus_scores.csv (analysis.corpus_scores_and_friedman)
+Input : outputs/sample_mean_scores.csv (analysis.scores_and_friedman)
 Output: outputs/friedman_by_model.csv
 usage: python -m analysis.friedman_by_model
 """
@@ -23,7 +23,7 @@ METRICS = ["codebleu", "crystalbleu", "codebertscore", "syntax", "css", "mi"]
 
 
 S = {}
-with (OUT / "corpus_scores.csv").open(encoding="utf-8") as f:
+with (OUT / "sample_mean_scores.csv").open(encoding="utf-8") as f:
     for r in csv.DictReader(f):
         S[(r["task"], r["model"], r["method"], int(r["rate"]), r["metric"])] = float(r["mean"])
 

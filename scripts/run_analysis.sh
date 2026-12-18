@@ -9,8 +9,8 @@ source scripts/_python.sh; use_python
 export SOURCE_DATE_EPOCH=0   # reproducible PDF metadata (matplotlib)
 run() { echo; echo "=== python -m $*"; "${PY[@]}" -m "$@"; }
 
-# Selection methods and sampling rates (corpus-level scores, Friedman tests)
-run analysis.corpus_scores_and_friedman
+# Selection methods and sampling rates (mean per-sample scores, Friedman tests)
+run analysis.scores_and_friedman
 run analysis.friedman_by_model
 run analysis.plot_selection_methods
 
@@ -20,7 +20,9 @@ run analysis.noninferiority_vs_full
 # RQ2: other tasks vs. the 0 % FT model (non-inferiority; margin 1 %, and 5 % as a check)
 run analysis.noninferiority_crosstask
 run analysis.noninferiority_crosstask --margin 0.05
-run analysis.plot_crosstask
+
+# RQ3: gain on the FT task, retention on the other tasks, Pareto-optimal sampling rates
+run analysis.gain_retention
 
 # Knowledge-Forgetting Balance (KFB)
 run analysis.kfb_analysis --metric all
@@ -32,7 +34,6 @@ run analysis.plot_kfb --metric all
 run analysis.plot_kfb_nstar --metric all
 run analysis.plot_kfb_metrics
 run analysis.plot_kfb_pareto --metric all
-run analysis.balance_score
 
 # Supporting statistics
 run analysis.investigate_why

@@ -9,7 +9,7 @@ retention task, so R swings between 0 and 1); a dagger on a point marks such a m
 
 Input : outputs/kfb_nstar_curve{sfx}.csv, kfb_metrics.csv
 Output: outputs/kfb_metrics.pdf (+ .png preview)
-Palette / line styles / markers: same as plot_kfb.py and plot_crosstask.py.
+Palette / line styles / markers: same as plot_kfb.py.
 usage: python -m analysis.plot_kfb_metrics
 """
 import csv

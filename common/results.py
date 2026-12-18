@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import json
+import math
 from pathlib import Path
 
 from common.config import RESULTS_DIR
@@ -85,30 +86,28 @@ def codebleu_files(result_dir: str) -> list[Path]:
 # ---------------------------------------------------------------------------
 # Reading scores
 # ---------------------------------------------------------------------------
-def load_corpus(path: Path) -> dict:
-    """All top-level blocks of a result file without parsing ``samples`` (fast for large files)."""
-    with path.open(encoding="utf-8") as f:
-        head = f.read(262144)
-    idx = head.find('\n  "samples":')
-    if idx == -1:
-        with path.open(encoding="utf-8") as f:
-            return json.load(f)
-    return json.loads(head[:idx].rstrip().rstrip(",") + "\n}")
-
-
-def corpus_value(result_dir: str, metric: str, name: str) -> float | None:
-    """Corpus-level score of ``metric`` in ``results/{result_dir}/.../{name}`` (None if missing)."""
-    m = METRICS[metric]
-    p = RESULTS_DIR / result_dir / m.dir / name
-    if not p.exists():
-        return None
-    return float(load_corpus(p)[m.block][m.field])
-
-
 def per_sample(path: Path, key: str) -> dict:
     """{sample id: value} of one per-sample key (samples without the key are skipped)."""
     with path.open(encoding="utf-8") as f:
         return {s["id"]: float(s[key]) for s in json.load(f)["samples"] if key in s}
+
+
+def sample_mean(result_dir: str, metric: str, name: str) -> tuple[int, float] | None:
+    """(number of test samples, arithmetic mean of the per-sample scores) of ``metric`` for
+    ``results/{result_dir}/.../{name}`` (None if the file is missing).
+
+    Every test sample must have a finite score: a missing one raises instead of being skipped,
+    so that all models are averaged over the same samples."""
+    m = METRICS[metric]
+    p = RESULTS_DIR / result_dir / m.sample_dir / name
+    if not p.exists():
+        return None
+    with p.open(encoding="utf-8") as f:
+        samples = json.load(f)["samples"]
+    v = {s["id"]: float(s[m.sample_key]) for s in samples}
+    if not v or len(v) != len(samples) or not all(map(math.isfinite, v.values())):
+        raise ValueError(f"{p}: empty, duplicate sample ids or non-finite scores")
+    return len(v), math.fsum(v.values()) / len(v)
 
 
 def prompt_version(path: Path) -> str:

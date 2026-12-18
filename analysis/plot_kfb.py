@@ -13,7 +13,7 @@ Input : outputs/kfb_seed{sfx}.csv
 Output: outputs/kfb_scores{sfx}.pdf, kfb_retention{sfx}.pdf (+ .png previews)
         sfx = "_{metric}" for metrics other than CodeBLEU (+ --suffix, e.g. _a0.25)
 
-Palette / line styles / markers: same fixed order as plot_crosstask.py and plot_rq2.py (validated with
+Palette / line styles / markers: fixed order (validated with
 the dataviz reference validator, light, --pairs all: worst CVD dE 9.2, normal-vision dE 24.0, all PASS;
 #1baf7a has contrast 2.74 -> relieved by line style + marker shape and the legend).
 usage: python -m analysis.plot_kfb [--metric codebleu ...|all] [--suffix _a0.25]

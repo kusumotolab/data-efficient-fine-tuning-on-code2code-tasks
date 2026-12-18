@@ -14,7 +14,7 @@ When model m is fine-tuned on task t with r % of the data (seed s)
   R   (retention)  : 1 - F_o averaged over the other tasks (--aggregate min: the worst task)
   KFB              : weighted harmonic mean of G and R, 1 / (alpha/G + (1-alpha)/R); 0 if either is 0
   BFE              : KFB / (1 + T/tau); by default tau = full-data FT time of the model x task
-                     (T/tau = C of balance_score.py); --tau-hours fixes tau (hours) and uses
+                     (T/tau = C of ft_cost.py); --tau-hours fixes tau (hours) and uses
                      measured times only (empty otherwise)
   also reported: P_o (positive transfer, BWT+), meanBWT_o (difference of means), Sbase_o (mean
   base score on the retention task); for CodeBLEU, the retention of every CodeBLEU component.
@@ -38,7 +38,7 @@ Metrics (all "higher is better"; F and P assume scores in [0, 1], so values are 
 Input : results/{task}/{dir}/*.json and results/{eval}_ft-{ft}/{dir}/*.json (a missing cross-task
         result is left out of R with a warning). target_ref is the mean per-sample score of the
         full-data FT model (seed 42). Refactoring results whose prompt differs from the base
-        model are not used for R (as in balance_score.py).
+        model are not used for R.
 Output: outputs/kfb_seed{sfx}.csv   (per model, ft_task, rate, seed)
         outputs/kfb_score{sfx}.csv  (mean over seeds)
         outputs/kfb_best{sfx}.csv   (data size with the highest KFB / BFE per alpha and aggregate)

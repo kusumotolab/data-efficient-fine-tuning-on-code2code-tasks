@@ -15,7 +15,8 @@ distributed as a separate archive (see [Data and results](#data-and-results)).
   Maintainability Index (MI), Code Smell Score (CSS)
 - **Analyses** — Friedman tests across methods and rates, non-inferiority to full-data
   fine-tuning on the FT task (RQ1), non-inferiority to the 0 % FT model on the other tasks
-  (RQ2), and the Knowledge-Forgetting Balance (KFB)
+  (RQ2), gain and retention with their Pareto-optimal sampling rates (RQ3), and the
+  Knowledge-Forgetting Balance (KFB)
 
 There are two ways to use the package:
 
@@ -217,25 +218,35 @@ This regenerates every file in `outputs/` from `results/`.
 
 | Output | Script (`analysis/`) | Content |
 | --- | --- | --- |
-| `corpus_scores.csv` | `corpus_scores_and_friedman` | corpus-level score per task × model × method × rate (mean / SD over seeds), full-data and zero-shot models |
-| `friedman_all.csv` | `corpus_scores_and_friedman` | Friedman tests + Kendall's W: H_M (4 methods, blocks = model × rate), H_R (6 rates, blocks = model × method), Holm over tasks |
-| `baseline_100.csv`, `relative_random.csv`, `reach95.csv`, `prose_stats.txt` | `corpus_scores_and_friedman` | full-data scores, random r % relative to full data, smallest rate reaching 95 %, method differences |
+| `sample_mean_scores.csv` | `scores_and_friedman` | mean per-sample score over the test set per task × model × method × rate (mean / SD over seeds), full-data and zero-shot models. The rows with rate 0 and 100 are the scores of the 0 % and 100 % FT models in the paper |
+| `friedman_all.csv` | `scores_and_friedman` | Friedman tests + Kendall's W on these scores: H_M (4 methods, blocks = model × rate), H_R (6 rates, blocks = model × method), Holm over tasks; `mean_range` = range over the methods / rates, averaged over the blocks |
+| `baseline_100.csv`, `relative_random.csv`, `reach95.csv`, `prose_stats.txt` | `scores_and_friedman` | full-data scores, random r % relative to full data, smallest rate reaching 95 %, method differences, how often each method / rate has the highest CodeBLEU |
 | `friedman_by_model.csv` | `friedman_by_model` | Friedman tests per task × model |
 | `rq1_selection_methods.pdf` | `plot_selection_methods` | CodeBLEU per method and rate |
 | `noninferiority_5seed.csv` | `noninferiority_vs_full` | RQ1: non-inferiority of random r % FT to full-data FT on the FT task, per-sample scores (margin δ = 5 % of the full-data mean, Holm over the six rates). Columns `noninferior` / `p_ni_holm` give the lowest non-inferior rate; the TOST and Wilcoxon columns are for reference only |
 | `noninferiority_rq2_5seed.csv`, `noninferiority_rq2_max_rate.csv` | `noninferiority_crosstask` | RQ2: non-inferiority of random r % FT to the 0 % FT model on each of the two other tasks, all six FT → evaluation directions, five metrics (δ = 1 % of the 0 % FT mean, Holm over the six rates); highest non-inferior rate per combination |
 | `inferiority_rq2_5seed.csv`, `inferiority_rq2_summary.csv` | `noninferiority_crosstask` | RQ2: the opposite one-sided test (more than δ lower), to describe the combinations without non-inferiority at any rate |
 | `margin5/*.csv` | `noninferiority_crosstask --margin 0.05` | RQ2 sensitivity check with δ = 5 % |
-| `crosstask_scores.pdf` | `plot_crosstask` | scores on the other tasks after fine-tuning on one task |
+| `gain_retention.csv` | `gain_retention` | RQ3: gain G on the FT task and retention R on the two other tasks per FT task × model × metric × rate, and whether the rate is Pareto-optimal |
+| `gain_retention_table.tex`, `pareto_count.csv` | `gain_retention` | RQ3: rows of the gain and retention table (10 % and 60 %), and number of combinations in which each rate is Pareto-optimal |
+| `gain_retention_stats.txt` | `gain_retention` | RQ3: the numbers given in the text |
 | `kfb_seed*.csv`, `kfb_score*.csv`, `kfb_best*.csv` | `kfb_analysis` (definitions in `kfb_score`) | acquisition G, retention R, KFB and time-discounted BFE per run, per metric |
 | `kfb_nstar*.csv`, `kfb_nstar_curve*.csv` | `kfb_nstar` | data size n* maximising KFB_α for α = 0.05–0.95 |
 | `kfb_components.csv`, `kfb_metrics.csv`, `kfb_pareto.csv` | `kfb_components`, `kfb_metrics`, `kfb_pareto` | G and R separately, agreement across metrics, Pareto-optimal data sizes |
 | `kfb_scores*.pdf`, `kfb_retention*.pdf`, `kfb_nstar*.pdf`, `kfb_metrics.pdf`, `kfb_pareto*.pdf` | `plot_kfb*` | KFB figures (one per metric; no suffix = CodeBLEU) |
-| `balance_score.csv`, `balance_best.csv` | `balance_score` (cost from `ft_cost`) | FT Balance Score (acquisition, retention, cost) |
 | `why_stats.txt`, `why_syntax.txt`, `why_dataset_syntax.txt` | `investigate_why`, `investigate_syntax`, `check_ref_syntax` | supporting statistics (input/reference overlap, output format, syntax validity of the dataset) |
 | `kmeans_k_check.csv` | `check_kmeans_k` | elbow, silhouette, Calinski–Harabasz and Davies–Bouldin for K = 2–10 |
 
 Every PDF has a PNG preview next to it.
+
+**Aggregation.** Every analysis uses per-sample scores, and the score of a model is their mean
+over the test set. The metric files in `results/` also hold a corpus-level score in their top-level
+block, which no analysis uses. For CodeBLEU and CrystalBLEU, it pools the n-gram counts over the
+test set and therefore differs from the mean of the per-sample scores. For CodeBERTScore, it leaves
+out empty outputs, which score 0 in the mean of the per-sample scores.
+
+**Retention.** R in `gain_retention` (RQ3) compares the mean scores of the 0 % and r % FT models.
+R in the `kfb_*` outputs sums the drops of the individual test samples instead, so the two differ.
 
 ---
 
@@ -325,7 +336,7 @@ Settings used for every run
   the stored outputs in our checks, but different GPUs or library versions may differ.
 - **Fine-tuning time.** Wall-clock times are recorded for some model × task combinations only;
   `analysis/ft_cost.py` substitutes the time ratios of DeepSeek on the same task where they
-  are missing or implausible (used by BFE and FBS only).
+  are missing or implausible (used by BFE only).
 - **Hyper-parameters** (LoRA, training, generation) were the same for every run.
 
 ## Not included
@@ -341,7 +352,9 @@ Before release the package was checked as follows:
 - The non-inferiority tests of RQ1 and RQ2 (`noninferiority_vs_full`,
   `noninferiority_crosstask`, with δ = 1 % and 5 %) reproduced the CSVs behind the paper's
   tables byte for byte.
-- `scripts/run_analysis.sh` on the shipped `results/` reproduced every CSV and PNG of the
+- `scores_and_friedman` reproduced every cell of the paper's Friedman table and of the table of the
+  0 % and 100 % FT models. It replaces an earlier version that used the corpus-level scores.
+- Before that replacement, `scripts/run_analysis.sh` on the shipped `results/` reproduced every CSV and PNG of the
   original analysis byte for byte, and every PDF except its creation date (now fixed by
   `SOURCE_DATE_EPOCH`); text reports contain the same numbers, and `kmeans_k_check.csv`
   differs only in the last digit of some inertia values (floating-point summation order).

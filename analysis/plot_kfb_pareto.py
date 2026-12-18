@@ -10,7 +10,7 @@ a handful of samples (base score < 0.01 on a retention task).
 
 Input : outputs/kfb_pareto.csv
 Output: outputs/kfb_pareto{sfx}.pdf (+ .png preview); sfx = "" for CodeBLEU, "_{metric}" otherwise
-Palette / line styles / markers: same as plot_kfb.py and plot_crosstask.py.
+Palette / line styles / markers: same as plot_kfb.py.
 usage: python -m analysis.plot_kfb_pareto [--metric codebleu ...|all]
 """
 import argparse

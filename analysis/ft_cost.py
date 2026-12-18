@@ -1,4 +1,4 @@
-"""Fine-tuning cost C = T(r) / T(full) (shared by balance_score.py and kfb_analysis.py).
+"""Fine-tuning cost C = T(r) / T(full) (used by kfb_analysis.py).
 
 T is the wall-clock fine-tuning time stored in results/{task}/time/{model}_random.json.
 T is almost proportional to the data size (T(r)/T(full) ~ 0.09 r/10 for every model and task).
