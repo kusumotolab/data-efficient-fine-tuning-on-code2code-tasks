@@ -8,17 +8,18 @@
 #   smoke        one short GPU run end to end: LoRA fine-tuning (Qwen, translation, random 10 %,
 #                seed 42) -> generation on the first SMOKE_LIMIT test examples -> every metric.
 #                Writes to work/smoke/ only; results/ and models/adapters/ are left untouched.
-#                [needs: scripts/setup.sh --experiments]                              (~15-30 min)
-#   selection    regenerate data/selected/ of all three tasks from the shipped PCA projection.
-#                Overwrites the shipped subsets; `dual` will differ slightly (unseeded K-means,
-#                see README). Not needed to reproduce the results.
+#                [needs: scripts/setup.sh --experiments, selection]                   (~15-30 min)
+#   selection    generate data/selected/ of all three tasks from the shipped PCA projection.
+#                The subsets are not shipped: run this before smoke and experiments. Not needed
+#                for analysis. `dual` differs slightly from the subsets of the study (unseeded
+#                K-means, see README). [needs: scripts/setup.sh]
 #   experiments  the complete grid: fine-tuning, generation, cross-task generation and metrics
 #                (scripts/run_all_experiments.sh). Overwrites results/; several hundred GPU-hours.
 #                Restrict with MODELS / TASKS / STRATEGIES / SEEDS, print only with DRY_RUN=1.
-#                [needs: scripts/setup.sh --experiments]
+#                [needs: scripts/setup.sh --experiments, selection]
 #   all          experiments, then analysis
 #
-#   --yes        do not ask before overwriting shipped files (selection, experiments, all)
+#   --yes        do not ask before overwriting files (selection, experiments, all)
 #
 # Smoke-test settings: SMOKE_MODEL (qwen), SMOKE_TASK (CTrans), SMOKE_LIMIT (20),
 #                      SMOKE_DIR (work/smoke)
@@ -73,7 +74,7 @@ stage_smoke() {
 
 stage_selection() {
     need_venv
-    confirm "data/selected/ (the shipped fine-tuning subsets)"
+    confirm "the fine-tuning subsets in data/selected/, if there are any"
     local task
     for task in CRF CTrans refactor; do
         echo "=== data selection: $task"
