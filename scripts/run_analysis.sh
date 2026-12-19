@@ -20,6 +20,7 @@ run analysis.noninferiority_vs_full
 # RQ2: other tasks vs. the 0 % FT model (non-inferiority; margin 1 %, and 5 % as a check)
 run analysis.noninferiority_crosstask
 run analysis.noninferiority_crosstask --margin 0.05
+run analysis.crosstask_inferiority
 
 # RQ3: gain on the FT task, retention on the other tasks, Pareto-optimal sampling rates
 run analysis.gain_retention

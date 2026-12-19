@@ -4,9 +4,8 @@
 The subsets of all rates are drawn one after another from a single generator
 (``random.seed(seed)``; rates 10, 20, ..., 90, 100 in this order), so the order of RATES
 matters for reproducing data/selected/{task}/random/.
---legacy-rate-order draws in the earlier order 1, 5, 10, ..., 90 (see README, "Provenance": the
-code-translation subsets used for the CodeLlama / Qwen random runs were drawn this way); use it
-with --out-root, e.g. --out-root data/selected_legacy.
+--legacy-rate-order draws in the earlier order 1, 5, 10, ..., 90; use it with --out-root,
+e.g. --out-root data/selected_legacy.
 
 Output: data/selected/{task}/random/seed{seed}/selected{rate}.jsonl
 usage: python -m data_selection.random_selection {task} --seed 42
